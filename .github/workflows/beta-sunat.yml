@@ -1,0 +1,43 @@
+# Envía una factura y una boleta de prueba al ambiente BETA de SUNAT y muestra su respuesta.
+# Solo a pedido (Actions → "Prueba contra SUNAT beta" → Run workflow): SUNAT bloquea la IP
+# de quien usa beta para pruebas de carga. No tiene efecto tributario ni usa datos reales.
+name: Prueba contra SUNAT beta
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-sunat
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    name: Enviar a SUNAT beta
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Enviar comprobantes de prueba
+        shell: bash
+        run: |
+          chmod +x mvnw
+          set -o pipefail
+          ./mvnw -B -ntp --strict-checksums test -Dtest=SunatBetaTest -Dsunat.beta=true | tee beta.log
+
+      - name: Respuesta de SUNAT
+        if: always()
+        shell: bash
+        run: |
+          { echo '### Respuesta de SUNAT beta'; echo '```'; grep 'SUNAT BETA' beta.log || echo 'Sin respuesta: revisa el paso anterior'; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

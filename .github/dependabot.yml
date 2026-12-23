@@ -1,0 +1,64 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /
+    schedule:
+      interval: quarterly
+    open-pull-requests-limit: 1
+    # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
+    # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+    labels: ["dependencies"]
+    # Todo lo del trimestre en UN solo PR
+    groups:
+      trimestral:
+        patterns: ["*"]
+    # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: quarterly
+    open-pull-requests-limit: 1
+    # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
+    # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build(docker)"
+    labels: ["dependencies"]
+    # Todo lo del trimestre en UN solo PR
+    groups:
+      trimestral:
+        patterns: ["*"]
+    # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: quarterly
+    open-pull-requests-limit: 1
+    # Espera 7 días desde la publicación antes de proponer una versión: da tiempo a
+    # detectar y retirar paquetes comprometidos (ataques a la cadena de suministro).
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
+    labels: ["dependencies"]
+    # Todo lo del trimestre en UN solo PR
+    groups:
+      trimestral:
+        patterns: ["*"]
+    # Los saltos de versión mayor se hacen a propósito, con su historia y pruebas
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

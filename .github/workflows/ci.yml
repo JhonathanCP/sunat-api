@@ -1,0 +1,61 @@
+# Compila, revisa estilo y arquitectura, y corre las pruebas (con PostgreSQL real
+# vía Dev Services). No llama a SUNAT: eso lo hace beta-sunat.yml, a pedido.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compilar y probar
+        shell: bash
+        run: |
+          chmod +x mvnw
+          set -o pipefail
+          ./mvnw -B -ntp --strict-checksums verify | tee build.log
+
+      # Resume los errores como anotaciones para verlos sin abrir el log completo.
+      - name: Resumen de errores
+        if: failure()
+        shell: bash
+        run: |
+          grep -E '^\[(ERROR|WARN)\]|Caused by:|BUILD' build.log | grep -vE 'Re-run Maven|For more information|Help 1' \
+            | sed -E 's/\x1b\[[0-9;]*m//g' | awk '!v[$0]++' | head -120 > errores.txt || true
+          split -l 12 errores.txt parte_ || true
+          for f in parte_*; do
+            [[ -f "$f" ]] || continue
+            printf '::error::%s\n' "$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' "$f")"
+          done
+
+      - name: Publicar reportes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reportes
+          path: |
+            target/jacoco-report/jacoco.xml
+            target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 7
