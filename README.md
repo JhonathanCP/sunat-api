@@ -43,6 +43,8 @@ Necesitas Java 21 y Docker (Quarkus levanta PostgreSQL solo).
 ./mvnw verify           # estilo, arquitectura y pruebas
 ```
 
+En Windows usa `.\mvnw.cmd` en lugar de `./mvnw`. Los ejemplos con `curl` y `keytool` son para Git Bash.
+
 Para beta sirve cualquier certificado. Crea uno de prueba **fuera del repositorio**:
 
 ```bash
@@ -80,8 +82,11 @@ El precio unitario **incluye IGV**. La tasa y el número no se envían: los resu
 En GitHub: *Actions → Prueba contra SUNAT beta → Run workflow*. Envía una factura y una boleta ficticias y muestra la respuesta. En tu máquina:
 
 ```bash
-./mvnw test -Dtest=SunatBetaTest -Dsunat.beta=true
+./mvnw test -Dtest=SunatBetaTest -Dsunat.beta=true                      # Linux, macOS o Git Bash
+.\mvnw.cmd test "-Dtest=SunatBetaTest" "-Dsunat.beta=true"              # PowerShell
 ```
+
+Esta prueba no necesita Docker. Busca en la salida las líneas `SUNAT BETA`.
 
 Beta solo valida la estructura del XML. No revisa si la tasa de IGV te corresponde ni si tu certificado está registrado.
 
